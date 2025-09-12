@@ -40,6 +40,7 @@ public class VentanaLogin {
         USUARIOS.add(new Usuario("jugador1", "123", "Jugador Pro"));
         USUARIOS.add(new Usuario("hacker", "hacker2025", "Hacker Con Malas Intenciones"));
     }
+
     private void configurarVentana() {
         frame.setLayout(new FlowLayout());
 
@@ -70,8 +71,9 @@ public class VentanaLogin {
         if (usuarioEncontrado != null) {
             JOptionPane.showMessageDialog(frame, "¡Login exitoso! Bienvenido, " + usuarioEncontrado.getNombre() + ".");
             frame.dispose();
-            JuegoRuleta juego = new JuegoRuleta();
-            juego.menu();
+            // Llama a la nueva ventana del menú principal
+            VentanaMenu ventanaMenu = new VentanaMenu();
+            ventanaMenu.mostrarVentana();
         } else {
             JOptionPane.showMessageDialog(frame, "Credenciales incorrectas. Inténtalo de nuevo.", "Error de Login", JOptionPane.ERROR_MESSAGE);
         }
