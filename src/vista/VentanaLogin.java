@@ -1,17 +1,18 @@
 package vista;
 
 import controlador.SessionController;
-import modelo.Usuario;
 import javax.swing.*;
 import java.awt.FlowLayout;
 import java.awt.GridLayout;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
-// Ya no necesitas importar java.util.ArrayList o List.
+// --- IMPORTACIONES NECESARIAS ---
+import vista.VentanaMenu;
+import vista.VentanaRegistro;
+// --------------------------------
 
 public class VentanaLogin {
 
-    // NUEVO: La instancia del controlador de sesión inyectada.
     private final SessionController sessionController;
 
     private final JFrame frame = new JFrame("Login Casino Black Cat");
@@ -22,10 +23,8 @@ public class VentanaLogin {
     private final JButton btnIngresar = new JButton("Ingresar");
     private final JButton btnRegistrar = new JButton("Registrar");
 
-    // CONSTRUCTOR CORREGIDO: Solo acepta SessionController
     public VentanaLogin(SessionController sessionController) {
-        this.sessionController = sessionController; // Guardamos la instancia
-
+        this.sessionController = sessionController;
         configurarVentana();
         btnIngresar.addActionListener(new ActionListener() {
             @Override
@@ -66,14 +65,20 @@ public class VentanaLogin {
         String u = txtUsuario.getText();
         String p = new String(txtClave.getPassword());
 
-        // **DELEGACIÓN**: Llama al controlador para que se encargue de la lógica.
         if (sessionController.iniciarSesion(u, p)) {
             JOptionPane.showMessageDialog(frame, "¡Login exitoso! Bienvenido, " + sessionController.getNombreUsuario() + ".");
             frame.dispose();
 
-            // Pasa el mismo controlador a la siguiente ventana.
+            System.out.println("--- LOG: 1. Login exitoso. Intentando construir VentanaMenu.");
+
             VentanaMenu ventanaMenu = new VentanaMenu(sessionController);
+
+            System.out.println("--- LOG: 2. Construcción de VentanaMenu OK. Intentando mostrar ventana.");
+
             ventanaMenu.mostrarVentana();
+
+            System.out.println("--- LOG: 3. Flujo completado. VentanaMenu visible.");
+
         } else {
             JOptionPane.showMessageDialog(frame, "Credenciales incorrectas. Inténtalo de nuevo.", "Error de Login", JOptionPane.ERROR_MESSAGE);
         }
@@ -81,7 +86,6 @@ public class VentanaLogin {
 
     private void abrirRegistro() {
         frame.dispose();
-        // Pasa el controlador a la VentanaRegistro.
         VentanaRegistro ventanaRegistro = new VentanaRegistro(sessionController);
         ventanaRegistro.mostrarVentana();
     }

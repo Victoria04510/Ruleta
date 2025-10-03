@@ -1,20 +1,40 @@
 package modelo;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
 public class Usuario {
     private String username;
     private String password;
     private String nombre;
-    private int saldo; // NUEVO: Atributo para el saldo
+    private int saldo;
 
-    // CONSTRUCTOR CON PARÁMETROS (para registro)
+    // ASOCIACIÓN 1:N: Un usuario tiene una lista de resultados (Historial)
+    private final List<Resultado> historial = new ArrayList<>(); // [cite: 270]
+
+    // CONSTRUCTOR
     public Usuario(String username, String password, String nombre) {
         this.username = username;
         this.password = password;
         this.nombre = nombre;
-        this.saldo = 1000; // Saldo inicial
+        this.saldo = 1000;
     }
 
-    // GETTERS
+    // MÉTODOS DE NEGOCIO Y ACCESO
+
+    // Método para agregar resultados al historial [cite: 271, 274]
+    public void agregarResultado(Resultado r) {
+        this.historial.add(r);
+    }
+
+    // Getter para acceder al historial de forma segura (no modificable) [cite: 201, 276, 277]
+    public List<Resultado> getHistorial() {
+        return Collections.unmodifiableList(historial);
+    }
+
+    // ... (El resto de los getters y setters se mantienen igual) ...
+
     public String getUsername() {
         return username;
     }
@@ -27,7 +47,6 @@ public class Usuario {
         return saldo;
     }
 
-    // SETTER (con validación de nombre)
     public boolean setNombre(String nuevoNombre) {
         if (nuevoNombre != null && !nuevoNombre.trim().isEmpty()) {
             this.nombre = nuevoNombre.trim();
@@ -36,7 +55,6 @@ public class Usuario {
         return false;
     }
 
-    // MÉTODO DE NEGOCIO: Depositar/Recargar
     public boolean depositar(int monto) {
         if (monto > 0) {
             this.saldo += monto;
@@ -45,7 +63,6 @@ public class Usuario {
         return false;
     }
 
-    // MÉTODO DE NEGOCIO: Retirar/Apostar
     public boolean retirar(int monto) {
         if (monto > 0 && this.saldo >= monto) {
             this.saldo -= monto;
@@ -54,12 +71,10 @@ public class Usuario {
         return false;
     }
 
-    // MÉTODO DE NEGOCIO: Acreditar ganancia (solo la ganancia neta)
     public void ganar(int montoGanado) {
         this.saldo += montoGanado;
     }
 
-    // Verificación
     public boolean validarCredenciales(String u, String p) {
         return this.username.equals(u) && this.password.equals(p);
     }

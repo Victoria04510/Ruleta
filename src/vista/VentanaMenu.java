@@ -5,8 +5,13 @@ import javax.swing.*;
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+// --- IMPORTACIONES NECESARIAS ---
+import vista.VentanaLogin;
+import vista.VentanaRuleta;
+import vista.VentanaPerfil;
+import vista.VentanaHistorial;
+// ------------------------------
 
-// NOTA CLAVE: Se ha eliminado la palabra clave 'abstract'
 public class VentanaMenu {
 
     private final JFrame frame = new JFrame("Menú Principal - Casino Black Cat");
@@ -78,8 +83,11 @@ public class VentanaMenu {
             ventanaLogin.mostrarVentana();
         });
 
+        // CORRECCIÓN FINAL: Acción para mostrar la VentanaHistorial
         btnHistorial.addActionListener(e -> {
-            JOptionPane.showMessageDialog(frame, "La ventana de historial se implementará en una futura actualización.");
+            // Llama a la nueva VentanaHistorial, pasando el controlador
+            VentanaHistorial ventanaHistorial = new VentanaHistorial(sessionController);
+            ventanaHistorial.mostrarVentana();
         });
     }
 

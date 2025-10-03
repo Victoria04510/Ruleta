@@ -4,20 +4,23 @@ import modelo.Ruleta;
 import modelo.Resultado;
 import modelo.TipoApuesta;
 
-import java.util.ArrayList;
-import java.util.List;
+// Ya no necesitamos importar List ni ArrayList, ya que el historial se mueve a Usuario.
+// import java.util.ArrayList;
+// import java.util.List;
 
 public class RuletaController {
 
     private final Ruleta ruleta;
-    private final controlador.SessionController sessionController;
-    private final List<Resultado> historialRondas;
+    private final SessionController sessionController;
+    // ELIMINADO: Se quita la lista temporal del controlador
+    // private final List<Resultado> historialRondas;
 
-    // CONSTRUCTOR: Recibe el SessionController
-    public RuletaController(controlador.SessionController sessionController) {
+    // CONSTRUCTOR
+    public RuletaController(SessionController sessionController) {
         this.sessionController = sessionController;
         this.ruleta = new Ruleta();
-        this.historialRondas = new ArrayList<>();
+        // ELIMINADO: Ya no se inicializa la lista
+        // this.historialRondas = new ArrayList<>();
     }
 
     public Resultado jugarRonda(TipoApuesta tipoApuesta, int monto) throws IllegalArgumentException {
@@ -45,15 +48,24 @@ public class RuletaController {
 
         // 4. Registro del Resultado
         Resultado resultado = new Resultado(numeroGanador, tipoApuesta, monto, acierto, ganancia);
-        historialRondas.add(resultado);
+
+        // CAMBIO CLAVE: El controlador DELEGA el almacenamiento al objeto Usuario
+        sessionController.getUsuarioActual().agregarResultado(resultado);
+
+        // ELIMINADO: Ya no se usa la lista temporal
+        // historialRondas.add(resultado);
 
         return resultado;
     }
 
-    // Getter para la Vista (Historial/Estadísticas)
+    // El método obtenerEstadisticas() ya no es funcional en esta clase
+    // porque los datos fueron movidos al Modelo/Usuario.
+    // Lo dejamos como un placeholder o lo eliminaríamos por completo,
+    // pero se debería adaptar para usar el historial del Usuario.
     public String obtenerEstadisticas() {
-        // ... (el código de las estadísticas es similar al que tenías en JuegoRuleta.java,
-        // pero usa la lista de objetos Resultado) ...
-        return "Estadísticas basadas en " + historialRondas.size() + " rondas.";
+        // En un futuro, este método usaría:
+        // List<Resultado> historial = sessionController.getUsuarioActual().getHistorial();
+        // para calcular las estadísticas.
+        return "Las estadísticas se obtendrán ahora directamente del historial del usuario.";
     }
 }
