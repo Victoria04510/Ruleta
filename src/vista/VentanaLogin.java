@@ -1,14 +1,18 @@
+package vista;
+
+import controlador.SessionController;
+import modelo.Usuario;
 import javax.swing.*;
 import java.awt.FlowLayout;
 import java.awt.GridLayout;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
-import java.util.ArrayList;
-import java.util.List;
+// Ya no necesitas importar java.util.ArrayList o List.
 
 public class VentanaLogin {
 
-    public static final List<Usuario> USUARIOS = new ArrayList<>();
+    // NUEVO: La instancia del controlador de sesión inyectada.
+    private final SessionController sessionController;
 
     private final JFrame frame = new JFrame("Login Casino Black Cat");
     private final JLabel lblUsuario = new JLabel("Usuario:");
@@ -18,8 +22,10 @@ public class VentanaLogin {
     private final JButton btnIngresar = new JButton("Ingresar");
     private final JButton btnRegistrar = new JButton("Registrar");
 
-    public VentanaLogin() {
-        inicializarUsuarios();
+    // CONSTRUCTOR CORREGIDO: Solo acepta SessionController
+    public VentanaLogin(SessionController sessionController) {
+        this.sessionController = sessionController; // Guardamos la instancia
+
         configurarVentana();
         btnIngresar.addActionListener(new ActionListener() {
             @Override
@@ -33,12 +39,6 @@ public class VentanaLogin {
                 abrirRegistro();
             }
         });
-    }
-
-    private void inicializarUsuarios() {
-        USUARIOS.add(new Usuario("donnie", "donnie123", "Don Donnie"));
-        USUARIOS.add(new Usuario("jugador1", "123", "Jugador Pro"));
-        USUARIOS.add(new Usuario("hacker", "hacker2025", "Hacker Con Malas Intenciones"));
     }
 
     private void configurarVentana() {
@@ -66,31 +66,23 @@ public class VentanaLogin {
         String u = txtUsuario.getText();
         String p = new String(txtClave.getPassword());
 
-        Usuario usuarioEncontrado = validarCredenciales(u, p);
-
-        if (usuarioEncontrado != null) {
-            JOptionPane.showMessageDialog(frame, "¡Login exitoso! Bienvenido, " + usuarioEncontrado.getNombre() + ".");
+        // **DELEGACIÓN**: Llama al controlador para que se encargue de la lógica.
+        if (sessionController.iniciarSesion(u, p)) {
+            JOptionPane.showMessageDialog(frame, "¡Login exitoso! Bienvenido, " + sessionController.getNombreUsuario() + ".");
             frame.dispose();
-            // Llama a la nueva ventana del menú principal
-            VentanaMenu ventanaMenu = new VentanaMenu();
+
+            // Pasa el mismo controlador a la siguiente ventana.
+            VentanaMenu ventanaMenu = new VentanaMenu(sessionController);
             ventanaMenu.mostrarVentana();
         } else {
             JOptionPane.showMessageDialog(frame, "Credenciales incorrectas. Inténtalo de nuevo.", "Error de Login", JOptionPane.ERROR_MESSAGE);
         }
     }
 
-    private Usuario validarCredenciales(String u, String p) {
-        for (Usuario usuario : USUARIOS) {
-            if (usuario.validarCredenciales(u, p)) {
-                return usuario;
-            }
-        }
-        return null;
-    }
-
     private void abrirRegistro() {
         frame.dispose();
-        VentanaRegistro ventanaRegistro = new VentanaRegistro();
+        // Pasa el controlador a la VentanaRegistro.
+        VentanaRegistro ventanaRegistro = new VentanaRegistro(sessionController);
         ventanaRegistro.mostrarVentana();
     }
 }
