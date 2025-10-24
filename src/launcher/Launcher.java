@@ -1,17 +1,23 @@
 package launcher;
 
 import controlador.SessionController;
-import vista.VentanaLogin; // Importa la clase VentanaLogin
+import vista.VentanaLogin;
 
 public class Launcher {
-    // CORREGIDO: Se elimina el parámetro de tipo genérico <VentanaLogin>
+
     public static void main(String[] args) {
 
         // Se crea la única instancia del controlador de sesión
         SessionController sessionController = new SessionController();
 
+        // **NUEVO: Añadir un hook de apagado para guardar los datos**
+        // Esto garantiza que la información se guarda al cerrar la aplicación.
+        Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+            System.out.println("--- LOG: Shutdown hook activado. Guardando usuarios...");
+            sessionController.guardarUsuarios();
+        }));
+
         // Se inyecta la sesión en la primera vista
-        // CORREGIDO: Se usa la clase VentanaLogin y se le inyecta la dependencia
         VentanaLogin ventanaLogin = new VentanaLogin(sessionController);
 
         // Llama al método correcto para mostrar la ventana

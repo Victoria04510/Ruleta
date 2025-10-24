@@ -1,17 +1,22 @@
 package modelo;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-public class Usuario {
+// El historial también debe ser Serializable si contiene objetos Resultado (que también deben serlo)
+public class Usuario implements Serializable { // ¡IMPLEMENTACIÓN CLAVE!
+    // Se recomienda añadir un serialVersionUID, aunque no es estrictamente necesario para este ejercicio.
+    private static final long serialVersionUID = 1L;
+
     private String username;
     private String password;
     private String nombre;
     private int saldo;
 
     // ASOCIACIÓN 1:N: Un usuario tiene una lista de resultados (Historial)
-    private final List<Resultado> historial = new ArrayList<>(); // [cite: 270]
+    private final List<Resultado> historial = new ArrayList<>();
 
     // CONSTRUCTOR
     public Usuario(String username, String password, String nombre) {
@@ -23,17 +28,15 @@ public class Usuario {
 
     // MÉTODOS DE NEGOCIO Y ACCESO
 
-    // Método para agregar resultados al historial [cite: 271, 274]
+    // Método para agregar resultados al historial
     public void agregarResultado(Resultado r) {
         this.historial.add(r);
     }
 
-    // Getter para acceder al historial de forma segura (no modificable) [cite: 201, 276, 277]
+    // Getter para acceder al historial de forma segura (no modificable)
     public List<Resultado> getHistorial() {
         return Collections.unmodifiableList(historial);
     }
-
-    // ... (El resto de los getters y setters se mantienen igual) ...
 
     public String getUsername() {
         return username;

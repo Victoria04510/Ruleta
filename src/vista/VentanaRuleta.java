@@ -3,7 +3,12 @@ package vista;
 import controlador.RuletaController;
 import controlador.SessionController;
 import modelo.Resultado;
-import modelo.TipoApuesta;
+import modelo.ApuestaBase;       // NUEVO: La clase abstracta
+import modelo.ApuestaRojo;       // NUEVO: Apuesta concreta
+import modelo.ApuestaNegro;      // NUEVO: Apuesta concreta
+import modelo.ApuestaPar;        // NUEVO: Apuesta concreta
+import modelo.ApuestaImpar;      // NUEVO: Apuesta concreta
+// Importación de modelo.TipoApuesta eliminada
 
 import javax.swing.*;
 import java.awt.*;
@@ -14,14 +19,13 @@ import java.util.Objects;
 public class VentanaRuleta {
 
     private final JFrame frame = new JFrame("Juego de Ruleta");
-    // NUEVO: Instancias de los controladores
+    // Instancias de los controladores
     private final SessionController sessionController;
     private final RuletaController ruletaController;
 
-    // Se inicializa el saldo en el constructor para que sea dinámico
     private final JLabel lblSaldo = new JLabel();
     private final JComboBox<String> cmbApuestaTipo = new JComboBox<>(new String[]{"Color", "Paridad"});
-    // Corregido: Usamos los mismos nombres que en el ENUM (mayúsculas)
+    // Usamos los nombres de la etiqueta (String) de las clases concretas
     private final JComboBox<String> cmbApuestaColor = new JComboBox<>(new String[]{"ROJO", "NEGRO"});
     private final JComboBox<String> cmbApuestaParidad = new JComboBox<>(new String[]{"PAR", "IMPAR"});
     private final JTextField txtMonto = new JTextField("100", 10);
@@ -29,7 +33,7 @@ public class VentanaRuleta {
     private final JButton btnVolver = new JButton("Volver al Menú");
     private final JLabel lblResultado = new JLabel("Haz tu apuesta y gira la ruleta.");
 
-    // CONSTRUCTOR CORREGIDO: Recibe el SessionController
+    // CONSTRUCTOR
     public VentanaRuleta(SessionController sessionController) {
         this.sessionController = sessionController;
         // La Vista crea su propio controlador del juego, pasándole la sesión
@@ -37,10 +41,9 @@ public class VentanaRuleta {
 
         configurarVentana();
         accionesBotones();
-        actualizarSaldo(); // Llama al método para mostrar el saldo real al inicio
+        actualizarSaldo();
     }
 
-    // MÉTODO NUEVO para actualizar el saldo en la vista
     private void actualizarSaldo() {
         lblSaldo.setText("Saldo: $" + sessionController.getSaldoActual());
     }
@@ -147,24 +150,38 @@ public class VentanaRuleta {
             int monto = Integer.parseInt(txtMonto.getText());
             String valorApuestaStr;
 
+            // Determinar el valor de la apuesta seleccionada
             if (Objects.requireNonNull(cmbApuestaTipo.getSelectedItem()).equals("Color")) {
                 valorApuestaStr = (String) cmbApuestaColor.getSelectedItem();
             } else {
                 valorApuestaStr = (String) cmbApuestaParidad.getSelectedItem();
             }
 
-            // CORRECCIÓN CLAVE: Convertimos el String a TipoApuesta ENUM
-            TipoApuesta tipoApuesta = TipoApuesta.valueOf(valorApuestaStr);
+            // PASO CLAVE 1: Crear el objeto ApuestaBase (usando polimorfismo)
+            ApuestaBase apuesta;
 
-            // DELEGACIÓN: Llama al controlador para que gestione toda la lógica del juego.
-            Resultado resultado = ruletaController.jugarRonda(tipoApuesta, monto);
+            // La vista INSTANCIA la clase concreta según lo que el usuario eligió
+            if (valorApuestaStr.equals("ROJO")) {
+                apuesta = new ApuestaRojo(monto);
+            } else if (valorApuestaStr.equals("NEGRO")) {
+                apuesta = new ApuestaNegro(monto);
+            } else if (valorApuestaStr.equals("PAR")) {
+                apuesta = new ApuestaPar(monto);
+            } else if (valorApuestaStr.equals("IMPAR")) {
+                apuesta = new ApuestaImpar(monto);
+            } else {
+                throw new IllegalArgumentException("Tipo de apuesta no reconocido.");
+            }
+
+            // PASO CLAVE 2: Llama al controlador pasando el objeto ApuestaBase
+            Resultado resultado = ruletaController.jugarRonda(apuesta);
 
             // Actualiza el saldo en la vista usando el controlador
             actualizarSaldo();
 
-            // Muestra el resultado de la ronda
+            // PASO CLAVE 3: Muestra el resultado de la ronda usando la etiqueta del Resultado (String)
             String resultadoTexto = "<html>Número de la ruleta: " + resultado.getNumeroGanador() + "<br>" +
-                    "Apuesta: " + tipoApuesta + " | Monto: $" + monto + "<br>";
+                    "Apuesta: " + resultado.getEtiquetaApuesta() + " | Monto: $" + monto + "<br>";
             if (resultado.isAcierto()) {
                 resultadoTexto += "<span style='color:green;'>¡GANASTE! (+$" + resultado.getGanancia() + ")</span></html>";
             } else {

@@ -1,24 +1,65 @@
 package controlador;
 
 import modelo.Usuario;
+import java.io.*; // Importaciones para manejo de archivos
 import java.util.ArrayList;
 import java.util.List;
 
 public class SessionController {
 
-    // LISTA ESTATICA: Almacena todos los usuarios y persiste durante la ejecución.
-    private static final List<Usuario> USUARIOS = new ArrayList<>();
+    private static final String ARCHIVO_USUARIOS = "usuarios.dat";
+    private final List<Usuario> usuarios;
     private Usuario usuarioActual;
 
-    static {
-        // Inicialización de usuarios hardcoded
-        USUARIOS.add(new Usuario("donnie", "donnie123", "Don Donnie"));
-        USUARIOS.add(new Usuario("jugador1", "123", "Jugador Pro"));
+    // CONSTRUCTOR MODIFICADO: Ahora carga los usuarios desde el archivo.
+    public SessionController() {
+        this.usuarios = cargarUsuarios();
+        // Si no existen usuarios cargados, se añade uno de prueba para facilitar
+        // el inicio si es la primera vez que se ejecuta el programa.
+        if (this.usuarios.isEmpty()) {
+            System.out.println("--- LOG: No se encontraron usuarios. Inicializando usuario de prueba.");
+            this.usuarios.add(new Usuario("donnie", "donnie123", "Don Donnie"));
+        }
     }
+
+    /**
+     * Intenta cargar la lista de usuarios desde el archivo ARCHIVO_USUARIOS.
+     * Si el archivo no existe o hay un error, devuelve una lista vacía.
+     * @return Lista de usuarios cargada o una nueva lista vacía.
+     */
+    private List<Usuario> cargarUsuarios() {
+        try (ObjectInputStream ois = new ObjectInputStream(new FileInputStream(ARCHIVO_USUARIOS))) {
+            // Se lee el objeto (la lista) desde el archivo
+            return (List<Usuario>) ois.readObject();
+        } catch (FileNotFoundException e) {
+            // Esto es normal si es la primera ejecución
+            System.out.println("--- LOG: Archivo de usuarios no encontrado, iniciando lista vacía.");
+            return new ArrayList<>();
+        } catch (IOException | ClassNotFoundException e) {
+            System.err.println("Error al cargar usuarios: " + e.getMessage());
+            return new ArrayList<>();
+        }
+    }
+
+    /**
+     * Guarda la lista actual de usuarios en el disco utilizando serialización.
+     * Este método debe llamarse al registrar un nuevo usuario o al cerrar la aplicación.
+     */
+    public void guardarUsuarios() {
+        try (ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream(ARCHIVO_USUARIOS))) {
+            // Se escribe el objeto (la lista) al archivo
+            oos.writeObject(this.usuarios);
+            System.out.println("--- LOG: Usuarios guardados exitosamente en " + ARCHIVO_USUARIOS);
+        } catch (IOException e) {
+            System.err.println("Error al guardar usuarios: " + e.getMessage());
+        }
+    }
+
+    // El bloque static {} de usuarios hardcoded ha sido ELIMINADO.
 
     // Inicia Sesión
     public boolean iniciarSesion(String u, String p) {
-        for (Usuario usuario : USUARIOS) {
+        for (Usuario usuario : usuarios) { // Usa la lista de instancia, no la estática
             if (usuario.validarCredenciales(u, p)) {
                 this.usuarioActual = usuario;
                 return true;
@@ -34,29 +75,31 @@ public class SessionController {
         }
 
         // Verifica si el usuario ya existe
-        for (Usuario uExistente : USUARIOS) {
+        for (Usuario uExistente : usuarios) { // Usa la lista de instancia
             if (uExistente.getUsername().equals(u)) {
                 return false;
             }
         }
 
         Usuario nuevoUsuario = new Usuario(u, p, n);
-        USUARIOS.add(nuevoUsuario);
+        usuarios.add(nuevoUsuario); // Añade a la lista de instancia
+        guardarUsuarios(); // GUARDA INMEDIATAMENTE AL REGISTRAR
         return true;
     }
 
     public void cerrarSesion() {
+        // Se añade guardar los datos al cerrar sesión
+        guardarUsuarios();
         this.usuarioActual = null;
     }
 
     // MÉTODOS GETTER
+    // ... (Getters se mantienen iguales, pero ahora usan la lista 'usuarios' de instancia) ...
 
-    // CORRECCIÓN CLAVE: Devuelve el nombre de usuario (sin el nombre completo)
     public String getUsernameActual() {
         return usuarioActual != null ? usuarioActual.getUsername() : "";
     }
 
-    // Devuelve el nombre completo del usuario para la bienvenida
     public String getNombreUsuario() {
         return usuarioActual != null ? usuarioActual.getNombre() : "Invitado";
     }
@@ -65,7 +108,6 @@ public class SessionController {
         return usuarioActual != null ? usuarioActual.getSaldo() : 0;
     }
 
-    // Retorna el objeto Usuario activo (usado por RuletaController y VistaHistorial)
     public Usuario getUsuarioActual() {
         return usuarioActual;
     }
@@ -73,12 +115,18 @@ public class SessionController {
     // MÉTODOS DE NEGOCIO DELEGADOS
 
     public boolean actualizarNombre(String nuevoNombre) {
-        // Asumiendo que has implementado el método actualizarInformacion o setNombre en Usuario.java
-        // Usamos el setNombre que tenías originalmente
-        return usuarioActual != null && usuarioActual.setNombre(nuevoNombre);
+        boolean actualizado = usuarioActual != null && usuarioActual.setNombre(nuevoNombre);
+        if (actualizado) {
+            guardarUsuarios(); // GUARDA DESPUÉS DE LA ACTUALIZACIÓN
+        }
+        return actualizado;
     }
 
     public boolean recargarSaldo(int monto) {
-        return usuarioActual != null && usuarioActual.depositar(monto);
+        boolean recargado = usuarioActual != null && usuarioActual.depositar(monto);
+        if (recargado) {
+            guardarUsuarios(); // GUARDA DESPUÉS DE LA RECARGA
+        }
+        return recargado;
     }
 }
