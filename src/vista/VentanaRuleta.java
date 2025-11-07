@@ -3,12 +3,11 @@ package vista;
 import controlador.RuletaController;
 import controlador.SessionController;
 import modelo.Resultado;
-import modelo.ApuestaBase;       // NUEVO: La clase abstracta
-import modelo.ApuestaRojo;       // NUEVO: Apuesta concreta
-import modelo.ApuestaNegro;      // NUEVO: Apuesta concreta
-import modelo.ApuestaPar;        // NUEVO: Apuesta concreta
-import modelo.ApuestaImpar;      // NUEVO: Apuesta concreta
-// Importación de modelo.TipoApuesta eliminada
+import modelo.ApuestaBase;
+import modelo.ApuestaRojo;
+import modelo.ApuestaNegro;
+import modelo.ApuestaPar;
+import modelo.ApuestaImpar;
 
 import javax.swing.*;
 import java.awt.*;
@@ -19,13 +18,10 @@ import java.util.Objects;
 public class VentanaRuleta {
 
     private final JFrame frame = new JFrame("Juego de Ruleta");
-    // Instancias de los controladores
     private final SessionController sessionController;
     private final RuletaController ruletaController;
-
     private final JLabel lblSaldo = new JLabel();
     private final JComboBox<String> cmbApuestaTipo = new JComboBox<>(new String[]{"Color", "Paridad"});
-    // Usamos los nombres de la etiqueta (String) de las clases concretas
     private final JComboBox<String> cmbApuestaColor = new JComboBox<>(new String[]{"ROJO", "NEGRO"});
     private final JComboBox<String> cmbApuestaParidad = new JComboBox<>(new String[]{"PAR", "IMPAR"});
     private final JTextField txtMonto = new JTextField("100", 10);
@@ -33,10 +29,8 @@ public class VentanaRuleta {
     private final JButton btnVolver = new JButton("Volver al Menú");
     private final JLabel lblResultado = new JLabel("Haz tu apuesta y gira la ruleta.");
 
-    // CONSTRUCTOR
     public VentanaRuleta(SessionController sessionController) {
         this.sessionController = sessionController;
-        // La Vista crea su propio controlador del juego, pasándole la sesión
         this.ruletaController = new RuletaController(sessionController);
 
         configurarVentana();
@@ -138,7 +132,6 @@ public class VentanaRuleta {
             @Override
             public void actionPerformed(ActionEvent e) {
                 frame.dispose();
-                // Pasa el controlador a la ventana del menú
                 VentanaMenu ventanaMenu = new VentanaMenu(sessionController);
                 ventanaMenu.mostrarVentana();
             }
@@ -149,18 +142,13 @@ public class VentanaRuleta {
         try {
             int monto = Integer.parseInt(txtMonto.getText());
             String valorApuestaStr;
-
-            // Determinar el valor de la apuesta seleccionada
             if (Objects.requireNonNull(cmbApuestaTipo.getSelectedItem()).equals("Color")) {
                 valorApuestaStr = (String) cmbApuestaColor.getSelectedItem();
             } else {
                 valorApuestaStr = (String) cmbApuestaParidad.getSelectedItem();
             }
 
-            // PASO CLAVE 1: Crear el objeto ApuestaBase (usando polimorfismo)
             ApuestaBase apuesta;
-
-            // La vista INSTANCIA la clase concreta según lo que el usuario eligió
             if (valorApuestaStr.equals("ROJO")) {
                 apuesta = new ApuestaRojo(monto);
             } else if (valorApuestaStr.equals("NEGRO")) {
@@ -173,13 +161,8 @@ public class VentanaRuleta {
                 throw new IllegalArgumentException("Tipo de apuesta no reconocido.");
             }
 
-            // PASO CLAVE 2: Llama al controlador pasando el objeto ApuestaBase
             Resultado resultado = ruletaController.jugarRonda(apuesta);
-
-            // Actualiza el saldo en la vista usando el controlador
             actualizarSaldo();
-
-            // PASO CLAVE 3: Muestra el resultado de la ronda usando la etiqueta del Resultado (String)
             String resultadoTexto = "<html>Número de la ruleta: " + resultado.getNumeroGanador() + "<br>" +
                     "Apuesta: " + resultado.getEtiquetaApuesta() + " | Monto: $" + monto + "<br>";
             if (resultado.isAcierto()) {
@@ -192,7 +175,6 @@ public class VentanaRuleta {
         } catch (NumberFormatException ex) {
             JOptionPane.showMessageDialog(frame, "Por favor, ingresa un monto válido (número).", "Error", JOptionPane.ERROR_MESSAGE);
         } catch (IllegalArgumentException ex) {
-            // Captura errores del controlador (ej. saldo insuficiente)
             JOptionPane.showMessageDialog(frame, ex.getMessage(), "Error de Apuesta", JOptionPane.ERROR_MESSAGE);
         }
     }

@@ -5,9 +5,7 @@ import javax.swing.*;
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
-// --- IMPORTACIÓN NECESARIA ---
 import vista.VentanaMenu;
-// -----------------------------
 
 public class VentanaPerfil {
 
@@ -29,8 +27,6 @@ public class VentanaPerfil {
         refrescarDatos();
         accionesBotones();
     }
-
-    // ... (El resto de la configuración de la ventana y los métodos se mantienen) ...
 
     private void configurarVentana() {
         frame.setLayout(new FlowLayout());
@@ -68,7 +64,6 @@ public class VentanaPerfil {
             if (sessionController.actualizarNombre(txtNombre.getText())) {
                 JOptionPane.showMessageDialog(frame, "Nombre actualizado exitosamente.");
                 refrescarDatos();
-                // Ahora funciona porque VentanaMenu es visible a través del import
                 ventanaPadre.actualizarSaldo();
             } else {
                 JOptionPane.showMessageDialog(frame, "Error: El nombre no puede estar vacío.", "Error", JOptionPane.ERROR_MESSAGE);

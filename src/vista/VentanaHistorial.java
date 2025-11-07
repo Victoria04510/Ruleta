@@ -33,7 +33,6 @@ public class VentanaHistorial {
     }
 
     private void cargarHistorial() {
-        // Obtener el historial del usuario activo (la asociación 1:N)
         List<Resultado> historial = sessionController.getUsuarioActual().getHistorial();
 
         if (historial.isEmpty()) {
@@ -53,7 +52,6 @@ public class VentanaHistorial {
                     "%d. Número: %d | Apuesta: %s | Monto: $%d | Resultado: %s (%s)\n",
                     i + 1,
                     r.getNumeroGanador(),
-                    // CORRECCIÓN: Usar getEtiquetaApuesta() en lugar de getTipoApuesta()
                     r.getEtiquetaApuesta(),
                     r.getMontoApostado(),
                     estado,

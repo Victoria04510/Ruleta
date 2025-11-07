@@ -1,13 +1,10 @@
 package modelo;
 
 import java.io.Serializable;
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-// El historial también debe ser Serializable si contiene objetos Resultado (que también deben serlo)
-public class Usuario implements Serializable { // ¡IMPLEMENTACIÓN CLAVE!
-    // Se recomienda añadir un serialVersionUID, aunque no es estrictamente necesario para este ejercicio.
+public class Usuario implements Serializable {
     private static final long serialVersionUID = 1L;
 
     private String username;
@@ -15,10 +12,8 @@ public class Usuario implements Serializable { // ¡IMPLEMENTACIÓN CLAVE!
     private String nombre;
     private int saldo;
 
-    // ASOCIACIÓN 1:N: Un usuario tiene una lista de resultados (Historial)
-    private final List<Resultado> historial = new ArrayList<>();
+    private transient IRepositorioResultados repositorioHistorial;
 
-    // CONSTRUCTOR
     public Usuario(String username, String password, String nombre) {
         this.username = username;
         this.password = password;
@@ -26,16 +21,31 @@ public class Usuario implements Serializable { // ¡IMPLEMENTACIÓN CLAVE!
         this.saldo = 1000;
     }
 
-    // MÉTODOS DE NEGOCIO Y ACCESO
-
-    // Método para agregar resultados al historial
-    public void agregarResultado(Resultado r) {
-        this.historial.add(r);
+    public void setRepositorioHistorial(IRepositorioResultados repositorio) {
+        this.repositorioHistorial = repositorio;
     }
 
-    // Getter para acceder al historial de forma segura (no modificable)
+
+
+    public void agregarResultado(Resultado r) {
+        if (repositorioHistorial != null) {
+            this.repositorioHistorial.agregar(r);
+        } else {
+            System.err.println("Error: Repositorio de historial no inicializado. Resultado no guardado.");
+        }
+    }
+
     public List<Resultado> getHistorial() {
-        return Collections.unmodifiableList(historial);
+        if (repositorioHistorial != null) {
+            // Llama a obtenerTodo() definido en la interfaz IRepositorioResultados
+            return this.repositorioHistorial.obtenerTodo();
+        }
+        return Collections.emptyList();
+    }
+
+
+    public IRepositorioResultados getRepositorioHistorial() {
+        return repositorioHistorial;
     }
 
     public String getUsername() {

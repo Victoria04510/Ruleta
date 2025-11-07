@@ -9,14 +9,11 @@ import vista.VentanaLogin;
 import vista.VentanaRuleta;
 import vista.VentanaPerfil;
 import vista.VentanaHistorial;
-import vista.VentanaEstadisticas; // Importar la nueva vista
-
+import vista.VentanaEstadisticas;
 public class VentanaMenu {
 
     private final JFrame frame = new JFrame("Menú Principal - Casino Black Cat");
     private final SessionController sessionController;
-
-    // Atributos de la interfaz
     private final JButton btnJugar = new JButton("Jugar");
     private final JButton btnPerfil = new JButton("Perfil");
     private final JButton btnHistorial = new JButton("Historial");
@@ -25,7 +22,6 @@ public class VentanaMenu {
     private final JLabel lblMensaje = new JLabel("Bienvenido al menú principal. Usa las opciones de la izquierda.");
     private final JLabel lblSaldo = new JLabel();
 
-    // CONSTRUCTOR (se mantiene igual)
     public VentanaMenu(SessionController sessionController) {
         this.sessionController = sessionController;
         configurarVentana();
@@ -38,12 +34,11 @@ public class VentanaMenu {
         frame.setLayout(new BorderLayout(10, 10));
 
         JPanel panelBotones = new JPanel();
-        // CAMBIO CLAVE: Cambia de 4 filas a 5 para el nuevo botón
         panelBotones.setLayout(new GridLayout(5, 1, 10, 10));
         panelBotones.add(btnJugar);
         panelBotones.add(btnPerfil);
         panelBotones.add(btnHistorial);
-        panelBotones.add(btnEstadisticas); // Añadir el nuevo botón
+        panelBotones.add(btnEstadisticas);
         panelBotones.add(btnSalir);
 
         JPanel panelContenido = new JPanel();
@@ -59,14 +54,11 @@ public class VentanaMenu {
         frame.setLocationRelativeTo(null);
     }
 
-    // Método público para que VentanaPerfil actualice el saldo (se mantiene igual)
     public void actualizarSaldo() {
         lblSaldo.setText("Su saldo actual es: $" + sessionController.getSaldoActual());
     }
 
     private void accionesBotones() {
-        // ... (Acciones Jugar, Perfil, Salir se mantienen) ...
-
         btnJugar.addActionListener(e -> {
             VentanaRuleta ventanaRuleta = new VentanaRuleta(sessionController);
             ventanaRuleta.mostrarVentana();
@@ -83,7 +75,6 @@ public class VentanaMenu {
             ventanaHistorial.mostrarVentana();
         });
 
-        // ¡NUEVA ACCIÓN! Para abrir la VentanaEstadisticas
         btnEstadisticas.addActionListener(e -> {
             VentanaEstadisticas ventanaEstadisticas = new VentanaEstadisticas(sessionController);
             ventanaEstadisticas.mostrarVentana();
