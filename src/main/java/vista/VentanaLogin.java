@@ -6,8 +6,6 @@ import java.awt.FlowLayout;
 import java.awt.GridLayout;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
-import vista.VentanaMenu;
-import vista.VentanaRegistro;
 
 public class VentanaLogin {
 

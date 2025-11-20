@@ -3,7 +3,6 @@ package controlador;
 import modelo.Usuario;
 import modelo.IRepositorioResultados;
 import modelo.RepositorioArchivo;
-import modelo.RepositorioEnMemoria;
 
 import java.io.*;
 import java.util.ArrayList;
