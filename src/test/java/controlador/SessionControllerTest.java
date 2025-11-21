@@ -30,9 +30,8 @@ class SessionControllerTest {
     @Test
     void registrarUsuarioValido() {
         String uniqueUser = "user" + System.currentTimeMillis();
-        boolean resultado = sessionController.registrarUsuario(uniqueUser, "pass", "Nombre");
-        assertTrue(resultado, "El registro válido debe retornar true");
+        sessionController.registrarUsuario(uniqueUser, "pass", "Nombre");
         boolean login = sessionController.iniciarSesion(uniqueUser, "pass");
-        assertTrue(login);
+        assertTrue(login, "Debe permitir login tras registro exitoso");
     }
 }

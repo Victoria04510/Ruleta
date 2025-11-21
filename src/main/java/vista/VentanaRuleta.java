@@ -11,8 +11,6 @@ import modelo.ApuestaImpar;
 
 import javax.swing.*;
 import java.awt.*;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
 import java.util.Objects;
 
 public class VentanaRuleta {
@@ -48,58 +46,37 @@ public class VentanaRuleta {
         gbc.insets = new Insets(5, 5, 5, 5);
         gbc.fill = GridBagConstraints.HORIZONTAL;
 
-        gbc.gridx = 0;
-        gbc.gridy = 0;
-        gbc.gridwidth = 2;
-        gbc.anchor = GridBagConstraints.WEST;
+        // Configuración visual (sin cambios mayores)
+        gbc.gridx = 0; gbc.gridy = 0; gbc.gridwidth = 2; gbc.anchor = GridBagConstraints.WEST;
         frame.add(btnVolver, gbc);
 
         JPanel panelOpciones = new JPanel(new GridBagLayout());
-
-        gbc.gridx = 0;
-        gbc.gridy = 0;
-        gbc.gridwidth = 1;
+        gbc.gridx = 0; gbc.gridy = 0; gbc.gridwidth = 1;
         panelOpciones.add(new JLabel("Tipo de apuesta:"), gbc);
-        gbc.gridx = 1;
-        panelOpciones.add(cmbApuestaTipo, gbc);
+        gbc.gridx = 1; panelOpciones.add(cmbApuestaTipo, gbc);
 
-        gbc.gridx = 0;
-        gbc.gridy = 1;
+        gbc.gridx = 0; gbc.gridy = 1;
         panelOpciones.add(new JLabel("Selecciona color:"), gbc);
-        gbc.gridx = 1;
-        panelOpciones.add(cmbApuestaColor, gbc);
+        gbc.gridx = 1; panelOpciones.add(cmbApuestaColor, gbc);
 
-        gbc.gridx = 0;
-        gbc.gridy = 2;
+        gbc.gridx = 0; gbc.gridy = 2;
         panelOpciones.add(new JLabel("Selecciona paridad:"), gbc);
-        gbc.gridx = 1;
-        panelOpciones.add(cmbApuestaParidad, gbc);
+        gbc.gridx = 1; panelOpciones.add(cmbApuestaParidad, gbc);
 
-        gbc.gridx = 0;
-        gbc.gridy = 3;
+        gbc.gridx = 0; gbc.gridy = 3;
         panelOpciones.add(new JLabel("Monto:"), gbc);
-        gbc.gridx = 1;
-        panelOpciones.add(txtMonto, gbc);
+        gbc.gridx = 1; panelOpciones.add(txtMonto, gbc);
 
-        gbc.gridx = 0;
-        gbc.gridy = 4;
-        gbc.gridwidth = 2;
+        gbc.gridx = 0; gbc.gridy = 4; gbc.gridwidth = 2;
         panelOpciones.add(btnGirar, gbc);
 
         JPanel panelInfo = new JPanel(new GridBagLayout());
-        gbc.gridx = 0;
-        gbc.gridy = 0;
-        panelInfo.add(lblSaldo, gbc);
-        gbc.gridx = 0;
-        gbc.gridy = 1;
-        panelInfo.add(lblResultado, gbc);
+        gbc.gridx = 0; gbc.gridy = 0; panelInfo.add(lblSaldo, gbc);
+        gbc.gridx = 0; gbc.gridy = 1; panelInfo.add(lblResultado, gbc);
 
-        gbc.gridx = 0;
-        gbc.gridy = 1;
-        gbc.gridwidth = 2;
+        gbc.gridx = 0; gbc.gridy = 1; gbc.gridwidth = 2;
         frame.add(panelOpciones, gbc);
-        gbc.gridy = 2;
-        frame.add(panelInfo, gbc);
+        gbc.gridy = 2; frame.add(panelInfo, gbc);
 
         cmbApuestaColor.setVisible(true);
         cmbApuestaParidad.setVisible(false);
@@ -121,26 +98,35 @@ public class VentanaRuleta {
     }
 
     private void accionesBotones() {
-        btnGirar.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                jugarRonda();
-            }
-        });
-
-        btnVolver.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                frame.dispose();
-                VentanaMenu ventanaMenu = new VentanaMenu(sessionController);
-                ventanaMenu.mostrarVentana();
-            }
+        btnGirar.addActionListener(e -> jugarRonda());
+        btnVolver.addActionListener(e -> {
+            frame.dispose();
+            VentanaMenu ventanaMenu = new VentanaMenu(sessionController);
+            ventanaMenu.mostrarVentana();
         });
     }
 
     private void jugarRonda() {
         try {
-            int monto = Integer.parseInt(txtMonto.getText());
+            // CAMBIO (Caso 2): Validación de entrada numérica (Validación de formato)
+            int monto;
+            try {
+                monto = Integer.parseInt(txtMonto.getText());
+            } catch (NumberFormatException ex) {
+                JOptionPane.showMessageDialog(frame, "El monto debe ser un número entero válido.", "Error de Formato", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+
+            // CAMBIO (Caso 2): Validación de rango lógico en la Vista (antes de molestar al controlador)
+            if (monto <= 0) {
+                JOptionPane.showMessageDialog(frame, "El monto debe ser mayor a 0.", "Monto Inválido", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+            if (monto > sessionController.getSaldoActual()) {
+                JOptionPane.showMessageDialog(frame, "Saldo insuficiente.", "Error", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+
             String valorApuestaStr;
             if (Objects.requireNonNull(cmbApuestaTipo.getSelectedItem()).equals("Color")) {
                 valorApuestaStr = (String) cmbApuestaColor.getSelectedItem();
@@ -149,19 +135,15 @@ public class VentanaRuleta {
             }
 
             ApuestaBase apuesta;
-            if (valorApuestaStr.equals("ROJO")) {
-                apuesta = new ApuestaRojo(monto);
-            } else if (valorApuestaStr.equals("NEGRO")) {
-                apuesta = new ApuestaNegro(monto);
-            } else if (valorApuestaStr.equals("PAR")) {
-                apuesta = new ApuestaPar(monto);
-            } else if (valorApuestaStr.equals("IMPAR")) {
-                apuesta = new ApuestaImpar(monto);
-            } else {
-                throw new IllegalArgumentException("Tipo de apuesta no reconocido.");
-            }
+            if ("ROJO".equals(valorApuestaStr)) apuesta = new ApuestaRojo(monto);
+            else if ("NEGRO".equals(valorApuestaStr)) apuesta = new ApuestaNegro(monto);
+            else if ("PAR".equals(valorApuestaStr)) apuesta = new ApuestaPar(monto);
+            else if ("IMPAR".equals(valorApuestaStr)) apuesta = new ApuestaImpar(monto);
+            else throw new IllegalArgumentException("Tipo de apuesta no reconocido.");
 
+            // Llamada al controlador
             Resultado resultado = ruletaController.jugarRonda(apuesta);
+
             actualizarSaldo();
             String resultadoTexto = "<html>Número de la ruleta: " + resultado.getNumeroGanador() + "<br>" +
                     "Apuesta: " + resultado.getEtiquetaApuesta() + " | Monto: $" + monto + "<br>";
@@ -172,10 +154,9 @@ public class VentanaRuleta {
             }
             lblResultado.setText(resultadoTexto);
 
-        } catch (NumberFormatException ex) {
-            JOptionPane.showMessageDialog(frame, "Por favor, ingresa un monto válido (número).", "Error", JOptionPane.ERROR_MESSAGE);
-        } catch (IllegalArgumentException ex) {
-            JOptionPane.showMessageDialog(frame, ex.getMessage(), "Error de Apuesta", JOptionPane.ERROR_MESSAGE);
+        } catch (IllegalArgumentException | IllegalStateException ex) {
+            // Capturamos excepciones de dominio (saldo insuficiente detectado por el controlador, apuesta nula, etc.)
+            JOptionPane.showMessageDialog(frame, ex.getMessage(), "Error de Juego", JOptionPane.ERROR_MESSAGE);
         }
     }
 

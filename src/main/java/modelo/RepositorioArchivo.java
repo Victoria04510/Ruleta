@@ -41,7 +41,7 @@ public class RepositorioArchivo implements IRepositorioResultados {
                 pw.println(linea);
             }
         } catch (IOException e) {
-            System.err.println("Error al guardar el historial en archivo: " + e.getMessage());
+            System.err.println("Error CRÍTICO al guardar el historial: " + e.getMessage());
         }
     }
 
@@ -49,27 +49,34 @@ public class RepositorioArchivo implements IRepositorioResultados {
     public void cargar() {
         historial.clear();
         File file = new File(nombreArchivo);
-        if (!file.exists()) {
+        if (!file.exists() || !file.isFile()) {
             return;
         }
 
         try (Scanner scanner = new Scanner(file)) {
+            int lineaNum = 0;
             while (scanner.hasNextLine()) {
                 String linea = scanner.nextLine();
-                String[] partes = linea.split(SEPARADOR);
+                lineaNum++;
 
-                if (partes.length == 5) {
-                    int numeroGanador = Integer.parseInt(partes[0]);
-                    String etiquetaApuesta = partes[1];
-                    int montoApostado = Integer.parseInt(partes[2]);
-                    boolean acierto = Boolean.parseBoolean(partes[3]);
-                    int ganancia = Integer.parseInt(partes[4]);
+                try {
+                    String[] partes = linea.split(SEPARADOR);
+                    if (partes.length == 5) {
+                        int numeroGanador = Integer.parseInt(partes[0]);
+                        String etiquetaApuesta = partes[1];
+                        int montoApostado = Integer.parseInt(partes[2]);
+                        boolean acierto = Boolean.parseBoolean(partes[3]);
+                        int ganancia = Integer.parseInt(partes[4]);
 
-                    historial.add(new Resultado(numeroGanador, etiquetaApuesta, montoApostado, acierto, ganancia));
+                        historial.add(new Resultado(numeroGanador, etiquetaApuesta, montoApostado, acierto, ganancia));
+                    } else {
+                        System.err.println("Línea " + lineaNum + " corrupta (formato incorrecto): " + linea);
+                    }
+                } catch (NumberFormatException e) {
+                    System.err.println("Línea " + lineaNum + " corrupta (datos numéricos inválidos): " + linea);
                 }
             }
-        } catch (FileNotFoundException e) {
-        } catch (Exception e) {
+        } catch (IOException e) {
             System.err.println("Error al leer el archivo de historial: " + e.getMessage());
         }
     }

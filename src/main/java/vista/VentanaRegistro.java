@@ -22,17 +22,11 @@ public class VentanaRegistro {
         this.sessionController = sessionController;
         configurarVentana();
 
-        btnRegistrar.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                registrarUsuario();
-            }
-        });
+        btnRegistrar.addActionListener(e -> registrarUsuario());
     }
 
     private void configurarVentana() {
         frame.setLayout(new FlowLayout());
-
         JPanel panel = new JPanel(new GridLayout(4, 2, 5, 5));
         panel.add(lblUsuario);
         panel.add(txtUsuario);
@@ -58,17 +52,26 @@ public class VentanaRegistro {
         String p = new String(txtClave.getPassword()).trim();
         String n = txtNombre.getText().trim();
 
+        // CAMBIO (Caso 1): Validación de campos vacíos en la Vista
+        if (u.isEmpty() || p.isEmpty() || n.isEmpty()) {
+            JOptionPane.showMessageDialog(frame, "Todos los campos son obligatorios.", "Advertencia", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
         try {
-            if (sessionController.registrarUsuario(u, p, n)) {
-                JOptionPane.showMessageDialog(frame, "¡Usuario registrado exitosamente! Ahora puedes iniciar sesión.", "Registro Exitoso", JOptionPane.INFORMATION_MESSAGE);
-                frame.dispose();
-                VentanaLogin ventanaLogin = new VentanaLogin(sessionController);
-                ventanaLogin.mostrarVentana();
-            } else {
-                JOptionPane.showMessageDialog(frame, "Error: El nombre de usuario '" + u + "' ya está registrado.", "Error de Registro", JOptionPane.ERROR_MESSAGE);
-            }
-        } catch (IllegalArgumentException ex) {
-            JOptionPane.showMessageDialog(frame, "Error: " + ex.getMessage(), "Error de Registro", JOptionPane.ERROR_MESSAGE);
+            // Intentamos registrar. El controlador lanzará excepción si el usuario ya existe.
+            sessionController.registrarUsuario(u, p, n);
+
+            JOptionPane.showMessageDialog(frame, "¡Usuario registrado exitosamente!", "Éxito", JOptionPane.INFORMATION_MESSAGE);
+            frame.dispose();
+            VentanaLogin ventanaLogin = new VentanaLogin(sessionController);
+            ventanaLogin.mostrarVentana();
+
+        } catch (IllegalStateException | IllegalArgumentException ex) {
+            // Capturamos la excepción de negocio (usuario duplicado o datos inválidos)
+            JOptionPane.showMessageDialog(frame, ex.getMessage(), "Error de Registro", JOptionPane.ERROR_MESSAGE);
+        } catch (Exception ex) {
+            JOptionPane.showMessageDialog(frame, "Ocurrió un error inesperado.", "Error", JOptionPane.ERROR_MESSAGE);
         }
     }
 }

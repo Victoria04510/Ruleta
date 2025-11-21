@@ -22,18 +22,9 @@ public class VentanaLogin {
     public VentanaLogin(SessionController sessionController) {
         this.sessionController = sessionController;
         configurarVentana();
-        btnIngresar.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                login();
-            }
-        });
-        btnRegistrar.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                abrirRegistro();
-            }
-        });
+
+        btnIngresar.addActionListener(e -> login());
+        btnRegistrar.addActionListener(e -> abrirRegistro());
     }
 
     private void configurarVentana() {
@@ -58,23 +49,20 @@ public class VentanaLogin {
     }
 
     private void login() {
-        String u = txtUsuario.getText();
-        String p = new String(txtClave.getPassword());
+        String u = txtUsuario.getText().trim();
+        String p = new String(txtClave.getPassword()).trim();
+
+        // CAMBIO (Caso 1): Validación de campos vacíos (Flujo Normal)
+        if (u.isEmpty() || p.isEmpty()) {
+            JOptionPane.showMessageDialog(frame, "Por favor, ingrese usuario y contraseña.", "Campos Vacíos", JOptionPane.WARNING_MESSAGE);
+            return; // Detiene el flujo
+        }
 
         if (sessionController.iniciarSesion(u, p)) {
             JOptionPane.showMessageDialog(frame, "¡Login exitoso! Bienvenido, " + sessionController.getNombreUsuario() + ".");
             frame.dispose();
-
-            System.out.println("--- LOG: 1. Login exitoso. Intentando construir VentanaMenu.");
-
             VentanaMenu ventanaMenu = new VentanaMenu(sessionController);
-
-            System.out.println("--- LOG: 2. Construcción de VentanaMenu OK. Intentando mostrar ventana.");
-
             ventanaMenu.mostrarVentana();
-
-            System.out.println("--- LOG: 3. Flujo completado. VentanaMenu visible.");
-
         } else {
             JOptionPane.showMessageDialog(frame, "Credenciales incorrectas. Inténtalo de nuevo.", "Error de Login", JOptionPane.ERROR_MESSAGE);
         }
